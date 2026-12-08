@@ -5,14 +5,13 @@ import { preloadImageWithRetry } from './lib/imagePreloader';
 import { audioManager } from './lib/audioManager';
 import { VocabularyCard } from './components/VocabularyCard';
 import logo from './assets/logo.jpg';
-import { List, Play, Search, Languages, Filter } from 'lucide-react';
+import { List, Play, Search, Filter } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 
 function App() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [showIndex, setShowIndex] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
-  const [uiLang, setUiLang] = useState<'zh' | 'en'>('zh');
   const [searchQuery, setSearchQuery] = useState('');
 
   const filteredData = useMemo(() => {
@@ -147,13 +146,6 @@ function App() {
               <Filter className="w-4 h-4" />
             </button>
             <button 
-              onClick={() => setUiLang(prev => prev === 'zh' ? 'en' : 'zh')}
-              className="p-2 bg-[#F2F0E9] text-[#8C8A81] rounded-full hover:bg-[#EAE7DF] transition-colors flex items-center justify-center w-9 h-9"
-              aria-label="Toggle Language"
-            >
-              <Languages className="w-4 h-4" />
-            </button>
-            <button 
               onClick={() => setShowIndex(!showIndex)}
               className={`p-2 rounded-full transition-colors w-9 h-9 flex items-center justify-center ${showIndex ? 'bg-[#5C6350] text-white' : 'bg-[#F2F0E9] text-[#8C8A81] hover:bg-[#EAE7DF]'}`}
               aria-label="Toggle Index"
@@ -179,7 +171,7 @@ function App() {
                     activeScene === 'ALL' ? 'bg-[#5C6350] text-white border-[#5C6350]' : 'bg-white text-[#8C8A81] border-[#EAE7DF] hover:bg-[#F2F0E9]'
                   }`}
                 >
-                  {uiLang === 'zh' ? '全部场景' : 'All Scenes'}
+                  全部场景
                 </button>
                 {Object.values(SCENES).map((scene) => (
                   <button
@@ -192,7 +184,7 @@ function App() {
                       borderColor: activeScene === scene.en ? scene.color : '#EAE7DF'
                     }}
                   >
-                    {uiLang === 'zh' ? scene.zh : scene.en}
+                    {scene.zh}
                   </button>
                 ))}
               </div>
@@ -214,13 +206,13 @@ function App() {
             >
               <div className="p-6 border-b border-[#EAE7DF] bg-white flex flex-col gap-4">
                 <div className="flex justify-between items-center">
-                  <h2 className="font-bold text-lg text-[#5C6350]">{uiLang === 'zh' ? '词汇目录' : 'Vocabulary List'}</h2>
-                  <p className="text-sm text-[#8C8A81]">{filteredData.length} {uiLang === 'zh' ? '个词汇' : 'words'}</p>
+                  <h2 className="font-bold text-lg text-[#5C6350]">词汇目录</h2>
+                  <p className="text-sm text-[#8C8A81]">{filteredData.length} 个词汇</p>
                 </div>
                 <div className="relative">
                   <input 
                     type="text" 
-                    placeholder={uiLang === 'zh' ? '搜索中英文...' : 'Search English / 中文...'}
+                    placeholder="搜索中英文..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     className="w-full pl-10 pr-4 py-2.5 bg-[#F9F8F4] border border-[#EAE7DF] rounded-2xl text-sm focus:outline-none focus:border-[#A7B899] text-[#5C6350] placeholder-[#8C8A81]"
@@ -247,7 +239,7 @@ function App() {
                         className={`px-3 py-1 rounded-full text-[10px] font-bold text-white uppercase tracking-widest`}
                         style={{ backgroundColor: item.scene.color }}
                       >
-                        {uiLang === 'zh' ? item.scene.zh : item.scene.en}
+                        {item.scene.zh}
                       </span>
                     </button>
                   );
@@ -269,7 +261,6 @@ function App() {
                     item={currentItem} 
                     onSwipeLeft={handleSwipeLeft} 
                     onSwipeRight={handleSwipeRight} 
-                    uiLang={uiLang}
                   />
                 </div>
                 
@@ -287,8 +278,8 @@ function App() {
                 animate={{ opacity: 1 }}
                 className="text-center text-[#8C8A81]"
               >
-                <p className="text-xl font-bold mb-2 text-[#5C6350]">{uiLang === 'zh' ? '未找到相关词汇' : 'No words found'}</p>
-                <p className="text-sm">{uiLang === 'zh' ? '请尝试更改搜索或筛选条件。' : 'Try changing your filters or search query.'}</p>
+                <p className="text-xl font-bold mb-2 text-[#5C6350]">未找到相关词汇</p>
+                <p className="text-sm">请尝试更改搜索或筛选条件。</p>
               </motion.div>
             )
           )}

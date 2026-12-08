@@ -10,7 +10,6 @@ interface VocabularyCardProps {
   item: VocabularyItem;
   onSwipeLeft: () => void;
   onSwipeRight: () => void;
-  uiLang: 'zh' | 'en';
 }
 
 const RING_RADIUS = 15;
@@ -66,7 +65,6 @@ const AudioArea: React.FC<AudioAreaProps> = ({
       aria-label={label}
       onClick={handleClick}
       onKeyDown={handleKeyDown}
-      style={isPlaying ? { backgroundColor: `${color}2E` } : undefined}
       className={`relative cursor-pointer transition-colors ${className}`}
     >
       <span
@@ -99,7 +97,7 @@ const AudioArea: React.FC<AudioAreaProps> = ({
   );
 };
 
-export const VocabularyCard: React.FC<VocabularyCardProps> = ({ item, onSwipeLeft, onSwipeRight, uiLang }) => {
+export const VocabularyCard: React.FC<VocabularyCardProps> = ({ item, onSwipeLeft, onSwipeRight }) => {
   const [isFlipped, setIsFlipped] = useState(false);
   const [imageFailed, setImageFailed] = useState(false);
   const [imageAttempt, setImageAttempt] = useState(0);
@@ -167,10 +165,10 @@ export const VocabularyCard: React.FC<VocabularyCardProps> = ({ item, onSwipeLef
       color={item.scene.color}
       label={`Play: ${sentence.en}`}
       iconPosition="center"
-      className={`bg-[#F8F7F2] rounded-xl py-1.5 pl-2.5 pr-9 text-left ${index > 0 ? 'mt-1.5' : ''}`}
+      className={`bg-[#F8F7F2] rounded-xl py-2 pl-2.5 pr-9 text-left ${index > 0 ? 'mt-1.5' : ''}`}
     >
-      <p className="text-[13px] font-bold text-[#2F2F2B] leading-snug">{sentence.en}</p>
-      <p className="text-[11px] text-[#767468] leading-snug mt-0.5">{sentence.zh}</p>
+      <p className="text-[clamp(15px,2.25vh,19px)] font-bold text-[#2F2F2B] leading-snug">{sentence.en}</p>
+      <p className="text-[clamp(11px,1.65vh,14px)] text-[#767468] leading-snug mt-0.5">{sentence.zh}</p>
     </AudioArea>
   );
 
@@ -234,13 +232,13 @@ export const VocabularyCard: React.FC<VocabularyCardProps> = ({ item, onSwipeLef
                   }}
                   className="text-[11px] font-bold text-[#8C8A81] underline underline-offset-2 px-4 py-2"
                 >
-                  {uiLang === 'zh' ? '图片加载失败，点击重试' : 'Failed to load. Tap to retry'}
+                  图片加载失败，点击重试
                 </button>
               ) : (
                 <>
                   <span className="text-3xl opacity-50">🖼️</span>
                   <p className="text-[10px] text-[#8C8A81] opacity-0 group-hover:opacity-100 transition-opacity px-4 text-center">
-                    {uiLang === 'zh' ? '图片暂未上传' : 'Image not uploaded yet'}
+                    图片暂未上传
                   </p>
                 </>
               )}
@@ -254,7 +252,6 @@ export const VocabularyCard: React.FC<VocabularyCardProps> = ({ item, onSwipeLef
               >
                 {item.word}
               </p>
-              <p className="text-sm font-semibold text-[#767468] mt-1">{item.meaning}</p>
             </div>
           </AudioArea>
 
@@ -287,8 +284,8 @@ export const VocabularyCard: React.FC<VocabularyCardProps> = ({ item, onSwipeLef
 
           <div className="flex-1 min-h-0 bg-white rounded-[20px] p-2 flex flex-col gap-2 overflow-y-auto overscroll-contain custom-scrollbar">
             <div>
-              <h4 className="text-[10px] font-black uppercase tracking-widest text-[#A5A396] mb-1 px-0.5">
-                {uiLang === 'zh' ? '扩展句式' : 'Extended Sentences'}
+              <h4 className="text-[12px] font-black tracking-widest text-[#A5A396] mb-1 px-0.5">
+                扩展句式
               </h4>
               {item.l3.map((sentence, idx) =>
                 sentenceArea(`l3-${idx}`, sentence, audioUrls[2 + idx], idx)
@@ -296,8 +293,8 @@ export const VocabularyCard: React.FC<VocabularyCardProps> = ({ item, onSwipeLef
             </div>
 
             <div>
-              <h4 className="text-[10px] font-black uppercase tracking-widest text-[#A5A396] mb-1 px-0.5">
-                {uiLang === 'zh' ? '进阶句式' : 'Advanced Sentences'}
+              <h4 className="text-[12px] font-black tracking-widest text-[#A5A396] mb-1 px-0.5">
+                进阶句式
               </h4>
               {item.l4.map((sentence, idx) =>
                 sentenceArea(`l4-${idx}`, sentence, audioUrls[5 + idx], idx)
