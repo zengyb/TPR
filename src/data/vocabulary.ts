@@ -1,11 +1,11 @@
 import { Scene, VocabularyItem } from '../types';
 
 export const SCENES: Record<string, Scene> = {
-  SELF_CARE: { en: 'Self-care', zh: '生活与自理', theme: 'self_care', color: '#A3B1C6' },
-  BODY_MOVEMENT: { en: 'Body & Movement', zh: '身体与动作', theme: 'body_movement', color: '#A7B899' },
-  DAILY_ROUTINES: { en: 'Daily Routines', zh: '日常与起居', theme: 'daily_routines', color: '#D4A373' },
-  PLAY_SPORTS: { en: 'Play & Sports', zh: '游戏与运动', theme: 'play_sports', color: '#E9C46A' },
-  CLEAN_ORGANIZE: { en: 'Clean & Organize', zh: '整理与家务', theme: 'clean_organize', color: '#8FC1B5' }
+  SELF_CARE: { en: 'Self-care', zh: '生活自理', theme: 'self_care', color: '#F29EC2' },
+  BODY_MOVEMENT: { en: 'Body Movement', zh: '身体动作', theme: 'body_movement', color: '#FED23E' },
+  DAILY_ROUTINES: { en: 'Daily Routines', zh: '日常起居', theme: 'daily_routines', color: '#BAD65D' },
+  PLAY_SPORTS: { en: 'Play & Sports', zh: '游戏与运动', theme: 'play_sports', color: '#6EC8EB' },
+  CLEAN_ORGANIZE: { en: 'Clean & Organize', zh: '家务整理', theme: 'clean_organize', color: '#86529D' }
 };
 
 export const vocabularyData: VocabularyItem[] = [

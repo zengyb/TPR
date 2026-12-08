@@ -276,7 +276,7 @@ function App() {
                 {/* Dots indicator */}
                 <div className="flex justify-center items-center gap-1.5 mt-2.5 max-w-sm mx-auto h-2 shrink-0">
                   <div className={`h-1.5 rounded-full transition-all duration-300 ${currentIndex > 0 ? 'w-1.5 bg-[#D5D2C4]' : 'w-1.5 bg-transparent'}`} />
-                  <div className="h-1.5 w-6 bg-[#A7B899] rounded-full" />
+                  <div className="h-1.5 w-6 rounded-full" style={{ backgroundColor: currentItem.scene.color }} />
                   <div className={`h-1.5 rounded-full transition-all duration-300 ${currentIndex < filteredData.length - 1 ? 'w-1.5 bg-[#D5D2C4]' : 'w-1.5 bg-transparent'}`} />
                 </div>
               </motion.div>

@@ -16,6 +16,9 @@ interface VocabularyCardProps {
 const RING_RADIUS = 15;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
+/** 纸质卡片风格的单词红色，与插画卡一致 */
+const WORD_COLOR = '#E8453C';
+
 const FACE_STYLE: React.CSSProperties = {
   backfaceVisibility: 'hidden',
   WebkitBackfaceVisibility: 'hidden',
@@ -63,8 +66,8 @@ const AudioArea: React.FC<AudioAreaProps> = ({
       aria-label={label}
       onClick={handleClick}
       onKeyDown={handleKeyDown}
-      style={isPlaying ? { backgroundColor: 'rgba(233, 196, 106, 0.16)' } : undefined}
-      className={`relative cursor-pointer rounded-2xl transition-colors ${className}`}
+      style={isPlaying ? { backgroundColor: `${color}2E` } : undefined}
+      className={`relative cursor-pointer transition-colors ${className}`}
     >
       <span
         aria-hidden="true"
@@ -134,13 +137,21 @@ export const VocabularyCard: React.FC<VocabularyCardProps> = ({ item, onSwipeLef
     }
   };
 
+  // 单词字号按长度分档，保证 throw away 这类长词在手机上也放得下
+  const wordSizeClass =
+    item.word.length >= 8
+      ? 'text-[clamp(2.125rem,10.5vw,3.25rem)]'
+      : item.word.length >= 6
+        ? 'text-[clamp(2.5rem,13vw,3.75rem)]'
+        : 'text-[clamp(2.75rem,16vw,4.5rem)]';
+
   const flipButton = (toFlipped: boolean) => (
     <button
       onClick={(e) => {
         e.stopPropagation();
         setIsFlipped(toFlipped);
       }}
-      className="p-1.5 rounded-full bg-[#F2F0E9] text-[#8C8A81] active:bg-[#EAE7DF] transition-colors shrink-0"
+      className="p-1.5 rounded-full bg-white/30 text-white active:bg-white/50 transition-colors shrink-0"
       aria-label={toFlipped ? 'Show more examples' : 'Back to word'}
     >
       <ArrowLeftRight className="w-3.5 h-3.5" />
@@ -156,10 +167,10 @@ export const VocabularyCard: React.FC<VocabularyCardProps> = ({ item, onSwipeLef
       color={item.scene.color}
       label={`Play: ${sentence.en}`}
       iconPosition="center"
-      className={`bg-white/60 active:bg-white py-2 pl-3 pr-10 text-left ${index > 0 ? 'mt-1.5' : ''}`}
+      className={`bg-[#F8F7F2] rounded-xl py-1.5 pl-2.5 pr-9 text-left ${index > 0 ? 'mt-1.5' : ''}`}
     >
-      <p className="text-[13px] font-bold text-[#5C6350] leading-snug">{sentence.en}</p>
-      <p className="text-[11px] text-[#8C8A81] leading-snug mt-0.5">{sentence.zh}</p>
+      <p className="text-[13px] font-bold text-[#2F2F2B] leading-snug">{sentence.en}</p>
+      <p className="text-[11px] text-[#767468] leading-snug mt-0.5">{sentence.zh}</p>
     </AudioArea>
   );
 
@@ -175,24 +186,18 @@ export const VocabularyCard: React.FC<VocabularyCardProps> = ({ item, onSwipeLef
         dragElastic={0.2}
         onDragEnd={handleDragEnd}
       >
-        {/* Front of Card */}
+        {/* Front of Card：主题色外框 + 白色内容卡 */}
         <div
-          style={{ ...FACE_STYLE, transform: 'rotateY(0deg)' }}
-          className="absolute inset-0 rounded-[32px] p-4 flex flex-col shadow-[0_20px_50px_rgba(0,0,0,0.06)] border border-[#EAE7DF] bg-white overflow-hidden"
+          style={{ ...FACE_STYLE, transform: 'rotateY(0deg)', backgroundColor: item.scene.color }}
+          className="absolute inset-0 rounded-[28px] p-2 flex flex-col shadow-[0_18px_40px_rgba(0,0,0,0.14)] overflow-hidden"
         >
-          {/* Header */}
-          <div className="flex justify-between items-center gap-2 shrink-0">
-            <span
-              className="px-2.5 py-1 rounded-full font-bold text-white flex items-center gap-1.5 shadow-sm min-w-0"
-              style={{ backgroundColor: item.scene.color }}
-            >
-              <span className="text-[11px] truncate">{item.scene.zh}</span>
-              <span className="text-[9px] opacity-60 font-normal">|</span>
-              <span className="text-[9px] uppercase tracking-wider truncate">{item.scene.en}</span>
+          {/* 主题名称栏 */}
+          <div className="flex items-center gap-2 px-1 py-1 shrink-0">
+            <span className="flex-1" />
+            <span className="text-white font-black text-[13px] tracking-[0.2em] drop-shadow-[0_1px_1px_rgba(0,0,0,0.25)]">
+              {item.scene.zh}
             </span>
-            <div className="flex items-center gap-2 shrink-0">
-              {flipButton(true)}
-            </div>
+            <span className="flex-1 flex justify-end">{flipButton(true)}</span>
           </div>
 
           {/* 点击区域 1：图片 + 单词（音频 word.mp3） */}
@@ -202,15 +207,10 @@ export const VocabularyCard: React.FC<VocabularyCardProps> = ({ item, onSwipeLef
             onToggle={() => toggle('word', audioUrls[0], item.word)}
             color={item.scene.color}
             label={`Play: ${item.word}`}
-            className="flex flex-col flex-1 min-h-0 mt-1 pt-2 active:bg-[#F9F8F4]"
+            className="bg-white rounded-[20px] flex-1 min-h-0 flex flex-col p-2 active:bg-[#FBFAF6]"
           >
-            <div className="text-center shrink-0 pr-7 pl-1">
-              <h2 className="text-3xl font-black text-[#5C6350] leading-none">{item.word}</h2>
-              <p className="text-base font-medium text-[#8C8A81] mt-1.5">{item.meaning}</p>
-            </div>
-
             {/* Image Area */}
-            <div className="w-full flex-1 flex flex-col items-center justify-center group relative my-2 overflow-hidden min-h-[110px]">
+            <div className="w-full flex-1 min-h-[80px] flex flex-col items-center justify-center group relative overflow-hidden">
               {media?.imageUrl && !imageFailed ? (
                 <img
                   key={imageAttempt}
@@ -245,6 +245,17 @@ export const VocabularyCard: React.FC<VocabularyCardProps> = ({ item, onSwipeLef
                 </>
               )}
             </div>
+
+            {/* 单词：随屏幕宽度放大，突出视觉主体 */}
+            <div className="shrink-0 text-center pt-1 pr-7">
+              <p
+                className={`font-black leading-none tracking-tight whitespace-nowrap ${wordSizeClass}`}
+                style={{ color: WORD_COLOR }}
+              >
+                {item.word}
+              </p>
+              <p className="text-sm font-semibold text-[#767468] mt-1">{item.meaning}</p>
+            </div>
           </AudioArea>
 
           {/* 点击区域 2：例句（音频 word1.mp3） */}
@@ -254,37 +265,29 @@ export const VocabularyCard: React.FC<VocabularyCardProps> = ({ item, onSwipeLef
             onToggle={() => toggle('l2', audioUrls[1], item.l2.en)}
             color={item.scene.color}
             label={`Play: ${item.l2.en}`}
-            className="w-full shrink-0 text-center py-2 px-2 active:bg-[#F9F8F4]"
+            className="w-full shrink-0 bg-white rounded-[20px] mt-2 text-center py-2 px-3 active:bg-[#FBFAF6]"
           >
-            <p className="text-[9px] font-bold text-[#8C8A81] uppercase tracking-widest mb-0.5">
-              {uiLang === 'zh' ? '例句' : 'L2 Phrase'}
-            </p>
-            <p className="text-[15px] font-bold text-[#5C6350] leading-snug pr-7">{item.l2.en}</p>
-            <p className="text-xs text-[#8C8A81]">{item.l2.zh}</p>
+            <p className="text-[16px] font-black text-[#2F2F2B] leading-snug pr-7">{item.l2.en}</p>
+            <p className="text-[13px] text-[#767468] leading-snug">{item.l2.zh}</p>
           </AudioArea>
         </div>
 
-        {/* Back of Card */}
+        {/* Back of Card：同样的主题色外框 */}
         <div
-          style={{ ...FACE_STYLE, transform: 'rotateY(180deg)' }}
-          className="absolute inset-0 rounded-[32px] p-4 flex flex-col shadow-[0_20px_50px_rgba(0,0,0,0.06)] border border-[#EAE7DF] bg-white overflow-hidden"
+          style={{ ...FACE_STYLE, transform: 'rotateY(180deg)', backgroundColor: item.scene.color }}
+          className="absolute inset-0 rounded-[28px] p-2 flex flex-col shadow-[0_18px_40px_rgba(0,0,0,0.14)] overflow-hidden"
         >
-          <div className="flex justify-between items-center gap-2 shrink-0 mb-2.5">
-            <h3 className="text-2xl font-black text-[#5C6350] truncate">{item.word}</h3>
-            <div className="flex items-center gap-2 shrink-0">
-              <span
-                className="text-white px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap"
-                style={{ backgroundColor: item.scene.color }}
-              >
-                {uiLang === 'zh' ? '更多例句' : 'Examples'}
-              </span>
-              {flipButton(false)}
-            </div>
+          <div className="flex items-center gap-2 px-1 py-1 shrink-0">
+            <h3 className="text-white font-black text-[15px] truncate drop-shadow-[0_1px_1px_rgba(0,0,0,0.25)]">
+              {item.word}
+            </h3>
+            <span className="flex-1" />
+            {flipButton(false)}
           </div>
 
-          <div className="flex-1 min-h-0 flex flex-col gap-2.5 overflow-y-auto overscroll-contain pb-1 custom-scrollbar">
-            <div className="bg-[#FDFCF0] rounded-2xl p-2.5 border border-[#F2F0E9]">
-              <h4 className="text-xs font-bold text-[#5C6350] mb-1.5">
+          <div className="flex-1 min-h-0 bg-white rounded-[20px] p-2 flex flex-col gap-2 overflow-y-auto overscroll-contain custom-scrollbar">
+            <div>
+              <h4 className="text-[10px] font-black uppercase tracking-widest text-[#A5A396] mb-1 px-0.5">
                 {uiLang === 'zh' ? '扩展句式' : 'Extended Sentences'}
               </h4>
               {item.l3.map((sentence, idx) =>
@@ -292,8 +295,8 @@ export const VocabularyCard: React.FC<VocabularyCardProps> = ({ item, onSwipeLef
               )}
             </div>
 
-            <div className="bg-[#F9F8F4] rounded-2xl p-2.5 border border-[#EAE7DF]">
-              <h4 className="text-xs font-bold text-[#5C6350] mb-1.5">
+            <div>
+              <h4 className="text-[10px] font-black uppercase tracking-widest text-[#A5A396] mb-1 px-0.5">
                 {uiLang === 'zh' ? '进阶句式' : 'Advanced Sentences'}
               </h4>
               {item.l4.map((sentence, idx) =>
