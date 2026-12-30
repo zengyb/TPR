@@ -1,8 +1,9 @@
 const AUDIO_BASE = 'https://tpr.fastpage.top/audio';
 const IMAGE_BASE = 'https://tpr.fastpage.top/images';
 
-/** 图片地址按 Excel 中的词汇名生成，词组保留空格（如 pull up.jpg） */
-const wordImage = (word: string): string => `${IMAGE_BASE}/${word}.jpg`;
+/** 图片地址按 Excel 中的词汇名生成，并对含空格词组做 URL 编码（如 pull%20up.jpg） */
+export const wordImage = (word: string): string =>
+  `${IMAGE_BASE}/${encodeURIComponent(word)}.jpg`;
 
 /**
  * 每个单词对应 8 个音频文件，顺序固定如下（文件名依次为 word、word1 ... word7）：
@@ -11,16 +12,19 @@ const wordImage = (word: string): string => `${IMAGE_BASE}/${word}.jpg`;
  *   2-4 word2-4 背面 · 三级句式 1-3
  *   5-7 word5-7 背面 · 四级句式 1-3
  */
-const wordAudio = (file: string): string[] => [
-  `${AUDIO_BASE}/${file}.mp3`,
-  `${AUDIO_BASE}/${file}1.mp3`,
-  `${AUDIO_BASE}/${file}2.mp3`,
-  `${AUDIO_BASE}/${file}3.mp3`,
-  `${AUDIO_BASE}/${file}4.mp3`,
-  `${AUDIO_BASE}/${file}5.mp3`,
-  `${AUDIO_BASE}/${file}6.mp3`,
-  `${AUDIO_BASE}/${file}7.mp3`
-];
+export const wordAudio = (file: string): string[] => {
+  const encoded = encodeURIComponent(file);
+  return [
+    `${AUDIO_BASE}/${encoded}.mp3`,
+    `${AUDIO_BASE}/${encoded}1.mp3`,
+    `${AUDIO_BASE}/${encoded}2.mp3`,
+    `${AUDIO_BASE}/${encoded}3.mp3`,
+    `${AUDIO_BASE}/${encoded}4.mp3`,
+    `${AUDIO_BASE}/${encoded}5.mp3`,
+    `${AUDIO_BASE}/${encoded}6.mp3`,
+    `${AUDIO_BASE}/${encoded}7.mp3`,
+  ];
+};
 
 export interface MediaEntry {
   imageUrl?: string;

@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { motion } from 'motion/react';
-import { ArrowLeftRight, Square, Volume2 } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { ArrowLeftRight, Loader2, Square, Volume2 } from 'lucide-react';
 import { Sentence, VocabularyItem } from '../types';
 import { mediaMap } from '../data/mediaMap';
 import { invalidateImage, preloadImageWithRetry } from '../lib/imagePreloader';
+import { audioManager } from '../lib/audioManager';
 import { useAudioPlayer } from '../hooks/useAudioPlayer';
 
 interface VocabularyCardProps {
@@ -25,6 +26,7 @@ const FACE_STYLE: React.CSSProperties = {
 
 interface AudioAreaProps {
   isPlaying: boolean;
+  isLoading: boolean;
   progress: number;
   onToggle: () => void;
   color: string;
@@ -34,9 +36,10 @@ interface AudioAreaProps {
   children: React.ReactNode;
 }
 
-/** 一个可点击播放音频的区域，右上角显示喇叭 / 停止图标与播放进度 */
+/** 一个可点击播放音频的区域，右上角显示喇叭 / 加载 / 停止图标与播放进度 */
 const AudioArea: React.FC<AudioAreaProps> = ({
   isPlaying,
+  isLoading,
   progress,
   onToggle,
   color,
@@ -90,7 +93,13 @@ const AudioArea: React.FC<AudioAreaProps> = ({
             />
           </svg>
         )}
-        {isPlaying ? <Square className="w-2.5 h-2.5 fill-current" /> : <Volume2 className="w-3 h-3" />}
+        {isLoading ? (
+          <Loader2 className="w-3 h-3 animate-spin" />
+        ) : isPlaying ? (
+          <Square className="w-2.5 h-2.5 fill-current" />
+        ) : (
+          <Volume2 className="w-3 h-3" />
+        )}
       </span>
       {children}
     </div>
@@ -101,7 +110,7 @@ export const VocabularyCard: React.FC<VocabularyCardProps> = ({ item, onSwipeLef
   const [isFlipped, setIsFlipped] = useState(false);
   const [imageFailed, setImageFailed] = useState(false);
   const [imageAttempt, setImageAttempt] = useState(0);
-  const { activeId, progress, toggle, stop } = useAudioPlayer();
+  const { activeId, status, progress, errorMessage, toggle, stop } = useAudioPlayer();
 
   // Lookup external media resources based on the word key
   const media = mediaMap[item.word.toLowerCase()];
@@ -145,8 +154,12 @@ export const VocabularyCard: React.FC<VocabularyCardProps> = ({ item, onSwipeLef
 
   const flipButton = (toFlipped: boolean) => (
     <button
+      type="button"
       onClick={(e) => {
         e.stopPropagation();
+        if (toFlipped) {
+          audioManager.preloadBatch(audioUrls.slice(2), 'high');
+        }
         setIsFlipped(toFlipped);
       }}
       className="p-1.5 rounded-full bg-white/30 text-white active:bg-white/50 transition-colors shrink-0"
@@ -159,7 +172,8 @@ export const VocabularyCard: React.FC<VocabularyCardProps> = ({ item, onSwipeLef
   const sentenceArea = (id: string, sentence: Sentence, audioUrl: string | undefined, index: number) => (
     <AudioArea
       key={id}
-      isPlaying={activeId === id}
+      isPlaying={activeId === id && status === 'playing'}
+      isLoading={activeId === id && status === 'loading'}
       progress={progress}
       onToggle={() => toggle(id, audioUrl, sentence.en)}
       color={item.scene.color}
@@ -173,7 +187,7 @@ export const VocabularyCard: React.FC<VocabularyCardProps> = ({ item, onSwipeLef
   );
 
   return (
-    <div className="w-full h-full mx-auto perspective-1000">
+    <div className="w-full h-full mx-auto perspective-1000 relative">
       <motion.div
         className="w-full h-full relative"
         style={{ transformStyle: 'preserve-3d' }}
@@ -200,7 +214,8 @@ export const VocabularyCard: React.FC<VocabularyCardProps> = ({ item, onSwipeLef
 
           {/* 点击区域 1：图片 + 单词（音频 word.mp3） */}
           <AudioArea
-            isPlaying={activeId === 'word'}
+            isPlaying={activeId === 'word' && status === 'playing'}
+            isLoading={activeId === 'word' && status === 'loading'}
             progress={progress}
             onToggle={() => toggle('word', audioUrls[0], item.word)}
             color={item.scene.color}
@@ -257,7 +272,8 @@ export const VocabularyCard: React.FC<VocabularyCardProps> = ({ item, onSwipeLef
 
           {/* 点击区域 2：例句（音频 word1.mp3） */}
           <AudioArea
-            isPlaying={activeId === 'l2'}
+            isPlaying={activeId === 'l2' && status === 'playing'}
+            isLoading={activeId === 'l2' && status === 'loading'}
             progress={progress}
             onToggle={() => toggle('l2', audioUrls[1], item.l2.en)}
             color={item.scene.color}
@@ -303,6 +319,23 @@ export const VocabularyCard: React.FC<VocabularyCardProps> = ({ item, onSwipeLef
           </div>
         </div>
       </motion.div>
+
+      <AnimatePresence>
+        {errorMessage && (
+          <motion.div
+            key="audio-error-toast"
+            role="status"
+            aria-live="polite"
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.2 }}
+            className="pointer-events-none absolute top-12 left-1/2 -translate-x-1/2 z-20 whitespace-nowrap rounded-full bg-[#2F2F2B]/90 px-3.5 py-1.5 text-xs font-medium text-white shadow-lg backdrop-blur-sm"
+          >
+            {errorMessage}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

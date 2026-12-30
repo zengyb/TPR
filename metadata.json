@@ -1,6 +1,6 @@
 {
-  "name": "",
-  "description": "",
+  "name": "TPR Cards",
+  "description": "抱抱羊文创 · TPR 指令闪卡",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

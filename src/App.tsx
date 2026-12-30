@@ -2,7 +2,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { vocabularyData, SCENES } from './data/vocabulary';
 import { mediaMap } from './data/mediaMap';
 import { preloadImageWithRetry } from './lib/imagePreloader';
-import { audioManager } from './lib/audioManager';
+import { audioManager, buildPreloadPlan } from './lib/audioManager';
 import { VocabularyCard } from './components/VocabularyCard';
 import logo from './assets/logo.jpg';
 import { List, Play, Search, Filter } from 'lucide-react';
@@ -47,7 +47,7 @@ function App() {
   const currentItem = filteredData[currentIndex];
   const activeScene = currentItem?.scene.en || 'ALL';
 
-  // 当前卡片音频优先预加载，相邻卡片图片与音频随后预加载
+  // 分级预加载：优先预热当前卡正面 2 条音频 + 相邻卡片图片，空闲时再补载背面与邻卡正面音频
   useEffect(() => {
     if (showIndex) return;
 
@@ -64,10 +64,13 @@ function App() {
       .map(item => mediaMap[item.word.toLowerCase()])
       .filter(media => media !== undefined);
 
-    // 第一阶段：当前卡片音频，保证点击时已就绪
-    currentMedia?.audioUrls?.forEach(url => {
-      void audioManager.preload(url);
-    });
+    const { frontImmediate, idleBackground } = buildPreloadPlan(
+      currentMedia?.audioUrls,
+      neighborMedia.map(media => media.audioUrls)
+    );
+
+    // P1：当前卡片正面 2 条音频立即高优预加载（约 20-50KB，避免 8 条并发阻塞）
+    audioManager.preloadBatch(frontImmediate, 'high');
 
     // 相邻卡片图片立即预加载
     neighborMedia.forEach(media => {
@@ -78,7 +81,7 @@ function App() {
       }
     });
 
-    // 第二阶段：相邻卡片音频在浏览器空闲时预加载
+    // P3：当前卡背面 6 条与相邻卡片正面 2 条音频在浏览器空闲时低优补载
     let cancelled = false;
     let idleId: number | null = null;
     const idleWindow = window as Window & {
@@ -89,21 +92,17 @@ function App() {
       cancelIdleCallback?: (id: number) => void;
     };
 
-    const loadNeighborAudio = () => {
+    const loadIdleAudio = () => {
       if (cancelled) return;
-      neighborMedia.forEach(media => {
-        media?.audioUrls?.forEach(url => {
-          void audioManager.preload(url);
-        });
-      });
+      audioManager.preloadBatch(idleBackground, 'low');
     };
 
     if (typeof idleWindow.requestIdleCallback === 'function') {
-      idleId = idleWindow.requestIdleCallback(loadNeighborAudio, {
+      idleId = idleWindow.requestIdleCallback(loadIdleAudio, {
         timeout: 2000,
       });
     } else {
-      idleId = window.setTimeout(loadNeighborAudio, 600);
+      idleId = window.setTimeout(loadIdleAudio, 800);
     }
 
     return () => {
